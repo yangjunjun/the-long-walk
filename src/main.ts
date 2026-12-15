@@ -1,4 +1,12 @@
+import {
+  prepareLighting,
+  lightWalker,
+  wind,
+  advanceWind,
+  atmosphere,
+} from "./scenes/atmosphere";
 import "./ui/style.css";
+import { read, save, slider } from "./engine/preferences";
 import {
   canvas,
   ctx,
@@ -22,19 +30,63 @@ let W = 0,
   time = 0,
   last = 0,
   paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let sceneTarget = 0,
+let sceneTarget = Math.max(
+    0,
+    scenes.findIndex((s) => s.name === read("scene")),
+  ),
   waterTime = 0,
   ready = false;
-let sceneWeights = Array.from(scenes, (_, i) => +(i === 0)),
+let sceneWeights = Array.from(scenes, (_, i) => +(i === sceneTarget)),
   sceneFrom = sceneWeights.slice(),
   transitionProgress = 1;
-const enablePicker = createPicker((index) => {
+const speed = slider("speed");
+const journey = document.querySelector<HTMLButtonElement>("#journey")!;
+const capture = document.querySelector<HTMLButtonElement>("#capture")!;
+let roaming = read("journey") !== "false",
+  elapsed = 0,
+  fadeSeconds = 1.8,
+  automaticFade = false;
+function syncJourney() {
+  journey.setAttribute("aria-pressed", String(roaming));
+  journey.title = (roaming ? "关闭" : "开启") + "无尽旅途 · 每 4 分钟切换 (J)";
+}
+syncJourney();
+journey.onclick = () => {
+  roaming = !roaming;
+  elapsed = 0;
+  save("journey", roaming);
+  syncJourney();
+};
+const picker = createPicker(sceneTarget, (index, automatic) => {
+  elapsed = 0;
+  automaticFade = automatic;
+  fadeSeconds = automatic ? 8 : 1.8;
+  save("scene", scenes[index].name);
   sceneFrom = sceneWeights.slice();
   sceneTarget = index;
   transitionProgress = 0;
 });
 const syncSurf = initMusic(() => sceneWeights);
-const speed = document.getElementById("speed") as HTMLInputElement;
+// Repaint the same instant at export resolution without advancing the simulation.
+capture.onclick = () => {
+  const link = document.createElement("a");
+  link.download =
+    "孤行-" + scenes[sceneTarget].name + "-" + Date.now() + ".png";
+  try {
+    dpr = Math.min(3840 / Math.max(W, H), Math.sqrt(8294400 / (W * H)));
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    draw();
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      link.href = URL.createObjectURL(blob);
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    });
+  } finally {
+    resize();
+  }
+};
 function resize() {
   W = innerWidth;
   H = innerHeight;
@@ -91,74 +143,35 @@ function draw() {
   ctx.save();
   ctx.translate(W * 0.52, footY);
   ctx.scale(scale * WALKER_SCALE, scale * WALKER_SCALE);
-  // Keep the original walker; subtle illumination changes only in the statue hall.
-  if (sceneWeights[2] > 0.001) {
-    const world = BW / 2 + (W * 0.02) / scale + offset;
-    let x = ((world % (2 * BW)) + 2 * BW) % (2 * BW);
-    if (x > BW) x = 2 * BW - x;
-    const light = Math.max(
-      Math.exp(-(((x - 400) / 125) ** 2)),
-      Math.exp(-(((x - 1010) / 105) ** 2)),
-      Math.exp(-(((x - 1620) / 125) ** 2)),
-    );
-    ctx.filter = `brightness(${1 + sceneWeights[2] * (0.14 * light - 0.08)})`;
-  }
-  if (sceneWeights[3] > 0.001)
-    ctx.filter = `saturate(${1 - 0.44 * sceneWeights[3]}) brightness(${1 + 0.045 * sceneWeights[3]})`;
-  if (sceneWeights[9] > 0.001)
-    ctx.filter = `saturate(${1 - 0.33 * sceneWeights[9]}) brightness(${1 - 0.06 * sceneWeights[9]})`;
-  renderWalker(time);
+  lightWalker(sceneWeights, BW / 2 + (W * 0.02) / scale + offset);
+  renderWalker(time, wind);
   ctx.restore();
-  // Subtle warm dust crossing the hall, without distracting from the central figure.
-  ctx.save();
-  for (let i = 0; i < 34; i++) {
-    const px =
-      (((((Math.sin(i * 127.1) * 43758.5) % 1) + 1) % 1) * W +
-        time * (3 + (i % 4))) %
-      W;
-    const py =
-      (((((Math.cos(i * 43.7) * 21931.7) % 1) + 1) % 1) * H * 0.81 +
-        time * (0.6 + (i % 3))) %
-      (H * 0.81);
-    ctx.globalAlpha = 0.06 + 0.09 * (0.5 + 0.5 * Math.sin(time * 0.7 + i));
-    ctx.fillStyle =
-      sceneWeights[9] > 0.5
-        ? "#d6edf6"
-        : sceneWeights[8] > 0.5
-          ? "#cad7ff"
-          : sceneWeights[7] > 0.5
-            ? "#e0e9ae"
-            : sceneWeights[6] > 0.5
-              ? "#e8d3a7"
-              : sceneWeights[5] > 0.5
-                ? "#d3a477"
-                : sceneWeights[4] > 0.5
-                  ? "#c4c9b6"
-                  : sceneWeights[3] > 0.5
-                    ? "#b9d7e0"
-                    : sceneWeights[1] > 0.5
-                      ? "#dce4bb"
-                      : sceneWeights[2] > 0.5
-                        ? "#ddc9a5"
-                        : "#f4c28d";
-    ctx.beginPath();
-    ctx.arc(
-      px,
-      py,
-      (0.35 + (i % 3) * 0.16) * Math.min(1.4, scale),
-      0,
-      Math.PI * 2,
-    );
-    ctx.fill();
-  }
-  ctx.restore();
+  atmosphere(
+    sceneWeights,
+    waterTime,
+    time * VELOCITY * WALKER_SCALE,
+    W,
+    H,
+    scale,
+  );
 }
+document.addEventListener("visibilitychange", () => {
+  last = 0;
+});
 function tick(t: number) {
-  let dt = last ? Math.min((t - last) / 1000, 0.05) : 0;
-  last = t;
-  let transition = transitionProgress < 1;
+  const seconds = last ? (t - last) / 1000 : 0;
+  const dt = Math.min(seconds, 0.05);
+  if (!paused && roaming && !document.hidden) {
+    elapsed += seconds;
+    if (elapsed >= 240) picker.advance();
+  }
+  last = document.hidden ? 0 : t;
+  const transition = transitionProgress < 1 && (!paused || !automaticFade);
   if (transition) {
-    transitionProgress = Math.min(1, transitionProgress + dt / 1.8);
+    transitionProgress = Math.min(
+      1,
+      transitionProgress + Math.min(seconds, 0.25) / fadeSeconds,
+    );
     const u = smooth(transitionProgress);
     sceneWeights = sceneFrom.map(
       (w, i) => w * (1 - u) + (i === sceneTarget ? u : 0),
@@ -168,6 +181,7 @@ function tick(t: number) {
     let v = Number(speed.value);
     time += dt * v;
     waterTime += dt;
+    advanceWind(sceneWeights, waterTime, dt);
     offset = (offset + dt * VELOCITY * v * WALKER_SCALE) % (BW * 2);
   }
   if (!paused || transition) draw();
@@ -206,6 +220,9 @@ async function full() {
 if (!document.fullscreenEnabled)
   (document.getElementById("full") as HTMLElement).style.display = "none";
 addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (e.key.toLowerCase() === "j") journey.click();
+  if (e.key.toLowerCase() === "s") capture.click();
   if ((e.target as Element).matches("input,button")) return;
   if (e.code === "Space") {
     e.preventDefault();
@@ -215,11 +232,12 @@ addEventListener("keydown", (e) => {
 });
 Promise.all(scenes.map((s) => s.image.decode()))
   .then(() => {
+    prepareLighting();
     ready = true;
-    enablePicker();
+    picker.enable();
+    capture.disabled = false;
     resize();
     sync();
-    draw();
     requestAnimationFrame(tick);
   })
   .catch((e) => {

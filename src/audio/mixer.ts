@@ -1,9 +1,10 @@
+import { read, save, slider } from "../engine/preferences";
 import { clamp } from "../engine/world";
 export function initMusic(weights: () => number[]) {
   // Original 64-second instrumental loop. No external network resources.
   const score = document.getElementById("score") as HTMLAudioElement,
     musicButton = document.getElementById("music") as HTMLElement,
-    volume = document.getElementById("audioVolume") as HTMLInputElement,
+    volume = slider("audioVolume"),
     musicHint = document.getElementById("musicHint") as HTMLElement;
   const surf = document.getElementById("surf") as HTMLAudioElement;
   let surfPending = false,
@@ -150,6 +151,7 @@ export function initMusic(weights: () => number[]) {
     syncMusic();
   }
   function toggleMusic() {
+    save("music", score.paused);
     if (score.paused) {
       startMusic();
     } else {
@@ -183,6 +185,6 @@ export function initMusic(weights: () => number[]) {
   });
   // Try immediately and retry on interaction only if autoplay is blocked.
   syncMusic();
-  startMusic();
+  if (read("music") !== "false") startMusic();
   return syncSurf;
 }

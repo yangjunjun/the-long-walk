@@ -49,17 +49,19 @@ function drawShoe(f: Foot, near: boolean) {
 }
 // A deliberately minimal, painted silhouette. At the intended distance,
 // gesture, flowing cloth and contrast matter more than facial detail.
-function drawCloth(t: number, bob: number, hipX: number, front: Foot) {
+function drawCloth(
+  t: number,
+  bob: number,
+  hipX: number,
+  front: Foot,
+  gust: number,
+) {
   const phase = (t / CYCLE) * TAU;
-  const gust =
-    0.55 +
-    0.27 * Math.sin((TAU * t) / 4.8) +
-    0.18 * Math.sin((TAU * t) / 2.65 + 0.8);
   // The trailing hem slides along the floor; wind travels through the fabric above it.
-  const tailX = -87 + 1.5 * Math.sin((TAU * t) / 4.8 - 0.6);
+  const tailX = -84 - 5 * gust + 1.5 * Math.sin((TAU * t) / 4.8 - 0.6);
   const ground = -bob - 0.35;
   const tip = ground - 5 - 6 * gust,
-    mid = ground - 9 - 4 * Math.sin((TAU * t) / 3.7 - 1.1);
+    mid = ground - 9 - (1 + 3 * gust) * Math.sin((TAU * t) / 3.7 - 1.1);
   const hem = 1.1 + 0.3 * Math.cos(2 * phase);
   const fx = 8 + front.x * 0.25;
   ctx.save();
@@ -139,7 +141,7 @@ function drawCloth(t: number, bob: number, hipX: number, front: Foot) {
   ctx.fill();
   ctx.restore();
 }
-export function renderWalker(t: number) {
+export function renderWalker(t: number, wind: number) {
   const a = footPose(t, 0),
     b = footPose(t, 0.5),
     p = (t / CYCLE) * TAU;
@@ -162,5 +164,5 @@ export function renderWalker(t: number) {
   ctx.restore();
   drawShoe(b, false);
   drawShoe(a, true);
-  drawCloth(t, bob, hipX, a.x > b.x ? a : b);
+  drawCloth(t, bob, hipX, a.x > b.x ? a : b, wind);
 }

@@ -173,6 +173,7 @@ input:focus-visible {
   background: #ddd0ba20;
   margin: 0 3px;
 }
+#journey[aria-pressed="true"],
 #music[data-playing="true"] {
   color: #f4d9aa;
   background: #e5c49b13;
@@ -458,5 +459,25 @@ input:focus-visible {
   *,
   *::before {
     transition: none !important;
+  }
+}
+@media (max-width: 430px) {
+  .controls #sceneSwitch span,
+  .control-divider {
+    display: none;
+  }
+  .controls #sceneSwitch {
+    width: 30px;
+    padding: 0;
+  }
+  .controls {
+    max-width: 100%;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .controls input,
+  .controls #audioVolume {
+    width: clamp(30px, 12vw, 52px);
+    margin: 0;
   }
 }

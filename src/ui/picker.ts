@@ -1,11 +1,12 @@
 import { scenes, sceneThumbs } from "../scenes/catalog";
-export function createPicker(select: (i: number) => void) {
-  let ready = false,
-    sceneTarget = 0;
+export function createPicker(
+  sceneTarget: number,
+  select: (i: number, automatic: boolean) => void,
+) {
+  let ready = false;
   const sceneSwitch = document.getElementById(
-      "sceneSwitch",
-    ) as HTMLButtonElement,
-    sceneName = document.getElementById("sceneName") as HTMLElement;
+    "sceneSwitch",
+  ) as HTMLButtonElement;
   const bottomUI = document.getElementById("bottomUI") as HTMLElement,
     scenePicker = document.getElementById("scenePicker") as HTMLElement,
     scenePanel = document.getElementById("scenePanel") as HTMLElement,
@@ -20,8 +21,6 @@ export function createPicker(select: (i: number) => void) {
     scenePanel.inert = !panelOpen;
     if (panelOpen) {
       const r = scenePicker.getBoundingClientRect();
-      const edge =
-        parseFloat(getComputedStyle(bottomUI).getPropertyValue("--edge")) || 14;
       const safe = Math.max(12, Math.min(innerWidth * 0.025, 36));
       const width = Math.min(730, innerWidth - 2 * safe);
       const left = Math.max(
@@ -46,7 +45,10 @@ export function createPicker(select: (i: number) => void) {
         card.setAttribute("aria-pressed", String(i === sceneTarget)),
       );
   }
-  function changeScene(index = (sceneTarget + 1) % scenes.length) {
+  function changeScene(
+    index = (sceneTarget + 1) % scenes.length,
+    automatic = false,
+  ) {
     if (
       !ready ||
       !Number.isInteger(index) ||
@@ -56,7 +58,7 @@ export function createPicker(select: (i: number) => void) {
     )
       return;
     sceneTarget = index;
-    select(index);
+    select(index, automatic);
     updateSelection();
   }
   scenes.forEach((scene, i) => {
@@ -168,8 +170,14 @@ export function createPicker(select: (i: number) => void) {
     )
       (document.activeElement as HTMLElement).blur();
   });
-  return () => {
-    ready = true;
-    sceneSwitch.disabled = false;
+  updateSelection();
+  return {
+    enable() {
+      ready = true;
+      sceneSwitch.disabled = false;
+    },
+    advance() {
+      changeScene(undefined, true);
+    },
   };
 }
