@@ -78,8 +78,8 @@
           /><span class="control-divider" aria-hidden="true"></span
           ><button
             id="music"
-            title="开启配乐 (M)"
-            aria-label="开启配乐"
+            title="开启声音 (M)"
+            aria-label="开启声音"
             aria-pressed="false"
           >
             <svg viewBox="0 0 24 24">
@@ -87,17 +87,21 @@
                 d="M9 18V5l11-2v13M9 18c0 1.4-1.6 2.5-3.5 2.5S2 19.4 2 18s1.6-2.5 3.5-2.5S9 16.6 9 18Zm11-2c0 1.4-1.6 2.5-3.5 2.5S13 17.4 13 16s1.6-2.5 3.5-2.5S20 14.6 20 16Z"
               />
               <path id="musicSlash" d="M3 3l18 18" />
-            </svg></button
-          ><input
-            id="audioVolume"
-            type="range"
-            min="0"
-            max="1"
-            step="0.01"
-            value="0.45"
-            aria-label="音乐音量"
-            title="音乐音量"
-          /><span class="control-divider" aria-hidden="true"></span
+            </svg>
+          </button>
+          <button
+            id="mixButton"
+            popovertarget="mixer"
+            aria-label="声音设置"
+            title="声音设置"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M3 7h4m4 0h10M3 17h10m4 0h4" />
+              <circle cx="9" cy="7" r="2" />
+              <circle cx="15" cy="17" r="2" />
+            </svg>
+          </button>
+          <span class="control-divider" aria-hidden="true"></span
           ><button
             id="capture"
             title="保存无界面截图 (S)"
@@ -115,8 +119,47 @@
           </button>
         </div>
       </div>
-      <div id="musicHint" role="status" class="hidden">点击画面开启配乐</div>
+      <div id="musicHint" role="status" class="hidden">点击画面开启声音</div>
     </div>
+    <section id="mixer" popover aria-label="声音设置">
+      <header>
+        声音设置<button
+          popovertarget="mixer"
+          popovertargetaction="hide"
+          aria-label="关闭声音设置"
+        >
+          ×
+        </button>
+      </header>
+      <label
+        >配乐<input
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.45"
+          id="audioVolume"
+          aria-label="配乐音量" /><span></span></label
+      ><label
+        >环境<input
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.45"
+          id="ambientVolume"
+          aria-label="环境音量" /><span></span></label
+      ><label
+        >脚步<input
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.36"
+          id="stepVolume"
+          aria-label="脚步音量" /><span></span
+      ></label>
+    </section>
     <audio id="score" loop preload="auto" src="./audio/score.mp3"></audio
     ><audio id="surf" loop preload="auto" src="./audio/surf.ogg"></audio
     ><audio id="wind" loop preload="auto" src="./audio/wind.ogg"></audio>

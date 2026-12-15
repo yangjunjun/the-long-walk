@@ -1,190 +1,188 @@
 import { read, save, slider } from "../engine/preferences";
-import { clamp } from "../engine/world";
+import { soundscape } from "./soundscape";
+
 export function initMusic(weights: () => number[]) {
-  // Original 64-second instrumental loop. No external network resources.
-  const score = document.getElementById("score") as HTMLAudioElement,
-    musicButton = document.getElementById("music") as HTMLElement,
-    volume = slider("audioVolume"),
-    musicHint = document.getElementById("musicHint") as HTMLElement;
-  const surf = document.getElementById("surf") as HTMLAudioElement;
-  let surfPending = false,
-    surfBlocked = false;
-  const windAudio = document.getElementById("wind") as HTMLAudioElement;
-  let windPending = false,
-    windBlocked = false;
-  function syncWind() {
-    const gain =
-      Number(volume.value) *
-      (0.32 * weights()[4] + 0.48 * weights()[5] + 0.14 * weights()[6]);
-    windAudio.volume = clamp(gain);
-    if (score.paused || gain < 0.0005) {
-      if (!windAudio.paused) windAudio.pause();
-      return;
+  const score = document.querySelector<HTMLAudioElement>("#score")!;
+  const button = document.querySelector<HTMLButtonElement>("#music")!;
+  const hint = document.getElementById("musicHint")!;
+  const music = slider("audioVolume"),
+    ambient = slider("ambientVolume"),
+    feet = slider("stepVolume");
+  const layers = ["surf", "wind", "forestAudio", "iceAudio"].map((id) => ({
+    element: document.getElementById(id) as HTMLAudioElement,
+    bus: null as GainNode | null,
+    pending: false,
+    blocked: false,
+  }));
+  let context: AudioContext | undefined,
+    graph: ReturnType<typeof soundscape> | undefined;
+  // Keep native playback available until the browser permits Web Audio.
+  function connect() {
+    if (!context || context.state !== "running" || graph) return;
+    const c = context;
+    graph = soundscape(c);
+    c.createMediaElementSource(score).connect(graph.music);
+    score.volume = 1;
+    for (const layer of layers) {
+      layer.bus = c.createGain();
+      layer.bus.gain.value = 0;
+      c.createMediaElementSource(layer.element)
+        .connect(layer.bus)
+        .connect(graph.ambient);
+      layer.element.volume = 1;
     }
-    if (windAudio.paused && !windPending && !windBlocked) {
-      windPending = true;
-      windAudio
-        .play()
-        .catch(() => {
-          windBlocked = true;
-        })
-        .finally(() => {
-          windPending = false;
-        });
-    }
+    sync();
   }
-  const forestAudio = document.getElementById(
-    "forestAudio",
-  ) as HTMLAudioElement;
-  let forestPending = false,
-    forestBlocked = false;
-  function syncForest() {
-    const gain = Number(volume.value) * 0.42 * weights()[7];
-    forestAudio.volume = clamp(gain);
-    if (score.paused || gain < 0.0005) {
-      if (!forestAudio.paused) forestAudio.pause();
-      return;
+  function unlock() {
+    if (!window.AudioContext) return;
+    try {
+      context ??= new AudioContext();
+    } catch {
+      return; // Native tracks can still play when an audio device is unavailable.
     }
-    if (forestAudio.paused && !forestPending && !forestBlocked) {
-      forestPending = true;
-      forestAudio
-        .play()
-        .catch(() => {
-          forestBlocked = true;
-        })
-        .finally(() => {
-          forestPending = false;
-        });
-    }
+    if (context.state === "running") connect();
+    else
+      void context
+        .resume()
+        .then(connect)
+        .catch(() => {});
   }
-  const iceAudio = document.getElementById("iceAudio") as HTMLAudioElement;
-  let icePending = false,
-    iceBlocked = false;
-  function syncIce() {
-    const gain = Number(volume.value) * 0.55 * weights()[9];
-    iceAudio.volume = clamp(gain);
-    if (score.paused || gain < 0.0005) {
-      if (!iceAudio.paused) iceAudio.pause();
-      return;
-    }
-    if (iceAudio.paused && !icePending && !iceBlocked) {
-      icePending = true;
-      iceAudio
-        .play()
-        .catch(() => {
-          iceBlocked = true;
-        })
-        .finally(() => {
-          icePending = false;
-        });
-    }
+  function mix() {
+    const w = weights();
+    const gains = [
+      0.27 * w[3],
+      0.32 * w[4] + 0.48 * w[5] + 0.14 * w[6],
+      0.42 * w[7],
+      0.55 * w[9],
+    ];
+    layers.forEach((layer, i) => {
+      const audio = layer.element;
+      const value = gains[i];
+      if (layer.bus)
+        layer.bus.gain.setTargetAtTime(
+          value,
+          layer.bus.context.currentTime,
+          0.035,
+        );
+      else audio.volume = Number(ambient.value) * value;
+      if (score.paused || value < 0.0005) {
+        if (!audio.paused) audio.pause();
+      } else if (audio.paused && !layer.pending && !layer.blocked) {
+        layer.pending = true;
+        audio
+          .play()
+          .catch((e) => {
+            layer.blocked = e.name === "NotAllowedError";
+          })
+          .finally(() => {
+            layer.pending = false;
+          });
+      }
+    });
   }
-  function syncSurf() {
-    syncWind();
-    syncForest();
-    syncIce();
-    const gain = Number(volume.value) * 0.27 * weights()[3];
-    surf.volume = clamp(gain);
-    if (score.paused || gain < 0.0005) {
-      if (!surf.paused) surf.pause();
-      return;
-    }
-    if (surf.paused && !surfPending && !surfBlocked) {
-      surfPending = true;
-      surf
-        .play()
-        .catch(() => {
-          surfBlocked = true;
-        })
-        .finally(() => {
-          surfPending = false;
-        });
-    }
+  function sync() {
+    const playing = !score.paused;
+    graph?.volumes(playing, +music.value, +ambient.value, +feet.value);
+    if (!graph) score.volume = +music.value;
+    mix();
+    button.dataset.playing = String(playing);
+    button.setAttribute("aria-pressed", String(playing));
+    const label = playing ? "关闭声音" : "开启声音";
+    button.setAttribute("aria-label", label);
+    button.title = label + " (M)";
+    document.getElementById("musicSlash")!.classList.toggle("hidden", playing);
+    if (playing) hint.classList.add("hidden");
   }
-  score.volume = Number(volume.value);
-  function syncMusic() {
-    const playing = !score.paused && !score.ended;
-    musicButton.dataset.playing = String(playing);
-    musicButton.setAttribute("aria-pressed", String(playing));
-    musicButton.setAttribute("aria-label", playing ? "暂停配乐" : "开启配乐");
-    musicButton.title = (playing ? "暂停配乐" : "开启配乐") + " (M)";
-    (document.getElementById("musicSlash") as HTMLElement).classList.toggle(
-      "hidden",
-      playing,
-    );
-    if (playing) {
-      activation.abort();
-      musicHint.classList.add("hidden");
-    }
-  }
-  const activation = new AbortController();
-  function resumeOnInteraction(event: MouseEvent | KeyboardEvent) {
-    if (musicButton.contains(event.target as Node)) return;
-    if (
-      event instanceof KeyboardEvent &&
-      (event.key.toLowerCase() === "m" ||
-        event.key === "Escape" ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey ||
-        event.repeat)
-    )
-      return;
-    if (score.paused) startMusic();
-  }
-  async function startMusic() {
-    surfBlocked = false;
-    windBlocked = false;
-    forestBlocked = false;
-    iceBlocked = false;
+  let enabled = read("music") !== "false";
+  let blocked = false;
+  async function start() {
+    blocked = false;
+    unlock();
     try {
       await score.play();
-      syncSurf();
-    } catch (e) {
-      if (!(e instanceof DOMException && e.name === "NotAllowedError")) return;
-      const options = { signal: activation.signal };
-      addEventListener("click", resumeOnInteraction, options);
-      addEventListener("keydown", resumeOnInteraction, options);
-      musicHint.textContent = "点击画面开启配乐";
-      musicHint.classList.remove("hidden");
+    } catch (error) {
+      if (!enabled) return;
+      blocked =
+        error instanceof DOMException && error.name === "NotAllowedError";
+      hint.textContent = blocked ? "点击画面开启声音" : "配乐加载失败";
+      hint.classList.remove("hidden");
     }
-    syncMusic();
+    sync();
   }
-  function toggleMusic() {
-    save("music", score.paused);
-    if (score.paused) {
-      startMusic();
+  function toggle() {
+    enabled = score.paused;
+    save("music", enabled);
+    if (enabled) {
+      for (const layer of layers) layer.blocked = false;
+      void start();
     } else {
-      activation.abort();
       score.pause();
-      musicHint.classList.add("hidden");
-      syncMusic();
+      blocked = false;
+      hint.classList.add("hidden");
+      sync();
     }
   }
-  musicButton.addEventListener("click", toggleMusic);
-  volume.addEventListener("input", () => {
-    score.volume = Number(volume.value);
-  });
-  score.addEventListener("play", syncMusic);
-  score.addEventListener("pause", () => {
-    syncMusic();
-    syncSurf();
-  });
-  score.addEventListener("error", () => {
-    musicHint.textContent = "配乐加载失败";
-    musicHint.classList.remove("hidden");
-  });
+  function activate(e: MouseEvent | KeyboardEvent) {
+    if (!enabled || button.contains(e.target as Node)) return;
+    if (
+      e instanceof KeyboardEvent &&
+      (e.key.toLowerCase() === "m" ||
+        e.key === "Escape" ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.repeat)
+    )
+      return;
+    if (layers.some((layer) => layer.blocked)) {
+      for (const layer of layers) layer.blocked = false;
+      mix();
+    }
+    if (blocked) void start();
+    else if (context?.state !== "running") unlock();
+  }
+  addEventListener("click", activate);
+  addEventListener("keydown", activate);
   addEventListener("keydown", (e) => {
     if (
-      !(e.target as Element).matches("input,button") &&
+      !e.repeat &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
       e.key.toLowerCase() === "m"
     ) {
       e.preventDefault();
-      toggleMusic();
+      toggle();
     }
   });
-  // Try immediately and retry on interaction only if autoplay is blocked.
-  syncMusic();
-  if (read("music") !== "false") startMusic();
-  return syncSurf;
+  button.addEventListener("click", toggle);
+  for (const input of [music, ambient, feet]) {
+    const update = () => {
+      input.nextElementSibling!.textContent =
+        Math.round(+input.value * 100) + "%";
+    };
+    update();
+    input.addEventListener("input", () => {
+      update();
+      sync();
+    });
+  }
+  score.addEventListener("play", sync);
+  score.addEventListener("pause", sync);
+  sync();
+  if (enabled) void start();
+  let previous = weights();
+  return (time: number) => {
+    const current = weights();
+    if (previous !== current) {
+      mix();
+      previous = current;
+    }
+    graph?.tick(
+      current,
+      time,
+      score.currentTime,
+      !score.paused && !document.hidden,
+    );
+  };
 }

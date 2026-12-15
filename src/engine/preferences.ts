@@ -1,5 +1,12 @@
 // Private browsing and storage quotas must never prevent playback.
-type Key = "scene" | "journey" | "speed" | "audioVolume" | "music";
+type Key =
+  | "scene"
+  | "journey"
+  | "speed"
+  | "audioVolume"
+  | "ambientVolume"
+  | "stepVolume"
+  | "music";
 export function read(key: Key) {
   try {
     return localStorage.getItem("walk." + key);
@@ -14,7 +21,9 @@ export function save(key: Key, value: string | boolean) {
     /* session only */
   }
 }
-export function slider(key: "speed" | "audioVolume") {
+export function slider(
+  key: "speed" | "audioVolume" | "ambientVolume" | "stepVolume",
+) {
   const input = document.getElementById(key) as HTMLInputElement;
   const value = read(key);
   if (

@@ -14,6 +14,12 @@ Move the pointer to the bottom of the screen or tap there to reveal the controls
 
 Endless Journey (**J** or ∞) is on by default. Every four minutes of active viewing, the scene and ambient audio blend into the next landscape over eight seconds. Pausing or hiding the tab stops the timer. Manual changes restart it. **S** saves a clean PNG up to 3840 pixels on its longest side. Scene, speed, volume, music and journey mode are saved locally.
 
+## Sound
+
+Open the mixer beside the music note to adjust music, ambience and footsteps independently. Levels are saved locally. **M** toggles all sound without changing the mix. Set music to zero for ambience and footsteps alone.
+
+The ten scenes share the original score with different instrumental colors and rhythms. Footfalls follow the walker's gait across eight surfaces, with shorter reflections outdoors. Pausing movement leaves music and ambience playing. Web Audio synthesizes these layers and occasional distant sounds locally. The original tracks remain available without Web Audio.
+
 ## Development
 
 Use Node.js 24 and pnpm 12.4.2. Run `pnpm install --frozen-lockfile`, then `pnpm run dev`. Run `pnpm run build` to type-check and build, then `pnpm run preview` to view the result.

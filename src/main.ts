@@ -66,7 +66,7 @@ const picker = createPicker(sceneTarget, (index, automatic) => {
   sceneTarget = index;
   transitionProgress = 0;
 });
-const syncSurf = initMusic(() => sceneWeights);
+const tickAudio = initMusic(() => sceneWeights);
 // Repaint the same instant at export resolution without advancing the simulation.
 capture.onclick = () => {
   const link = document.createElement("a");
@@ -185,7 +185,7 @@ function tick(t: number) {
     offset = (offset + dt * VELOCITY * v * WALKER_SCALE) % (BW * 2);
   }
   if (!paused || transition) draw();
-  syncSurf();
+  tickAudio(time);
   requestAnimationFrame(tick);
 }
 function sync() {
