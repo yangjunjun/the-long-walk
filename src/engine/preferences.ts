@@ -2,6 +2,7 @@
 type Key =
   | "scene"
   | "story"
+  | "efficient"
   | "journey"
   | "speed"
   | "audioVolume"

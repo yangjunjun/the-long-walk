@@ -21,6 +21,8 @@ import { scenes } from "./scenes/catalog";
 import * as fx from "./scenes/effects";
 import { renderWalker } from "./character/walker";
 import { createPicker } from "./ui/picker";
+import { createModes } from "./ui/modes";
+import { setupOffline } from "./ui/offline";
 import { createStory } from "./ui/story";
 import { initMusic } from "./audio/mixer";
 let W = 0,
@@ -60,6 +62,7 @@ journey.onclick = () => {
 };
 const story = createStory(() => sceneTarget);
 const picker = createPicker(sceneTarget, (index, automatic) => {
+  last = 0;
   story.clear();
   elapsed = 0;
   automaticFade = automatic;
@@ -69,7 +72,9 @@ const picker = createPicker(sceneTarget, (index, automatic) => {
   sceneTarget = index;
   transitionProgress = 0;
 });
-const tickAudio = initMusic(() => sceneWeights);
+const audio = initMusic(() => sceneWeights);
+const modes = createModes(setPaused, audio.fade, audio.finish);
+setupOffline();
 // Repaint the same instant at export resolution without advancing the simulation.
 capture.onclick = () => {
   const link = document.createElement("a");
@@ -163,6 +168,13 @@ document.addEventListener("visibilitychange", () => {
   last = 0;
 });
 function tick(t: number) {
+  // Keep the audio sequencer ticking during still frames without repainting.
+  const idle = paused && (transitionProgress === 1 || automaticFade);
+  const interval = idle ? 200 : modes.lowPower() ? 1000 / 30 : 1000 / 60;
+  if (document.hidden || (last && t - last < interval - 1)) {
+    requestAnimationFrame(tick);
+    return;
+  }
   const seconds = last ? (t - last) / 1000 : 0;
   const dt = Math.min(seconds, 0.05);
   if (!paused && roaming && !document.hidden) {
@@ -183,14 +195,14 @@ function tick(t: number) {
     );
   }
   if (!paused) {
-    let v = Number(speed.value);
+    const v = Number(speed.value) * smooth(modes.pace());
     time += dt * v;
     waterTime += dt;
     advanceWind(sceneWeights, waterTime, dt);
     offset = (offset + dt * VELOCITY * v * WALKER_SCALE) % (BW * 2);
   }
   if (!paused || transition) draw();
-  tickAudio(time);
+  audio.tick(time);
   requestAnimationFrame(tick);
 }
 function sync() {
@@ -207,9 +219,15 @@ function sync() {
     paused ? "播放" : "暂停",
   );
 }
-function toggle() {
-  paused = !paused;
+function setPaused(value: boolean) {
+  paused = value;
+  last = 0;
+  if (!paused) audio.resume();
   sync();
+}
+function toggle() {
+  setPaused(!paused);
+  modes.pause(paused);
 }
 (document.getElementById("play") as HTMLElement).onclick = toggle;
 async function full() {
@@ -235,18 +253,42 @@ addEventListener("keydown", (e) => {
   }
   if (e.key.toLowerCase() === "f") full();
 });
-Promise.all(scenes.map((s) => s.image.decode()))
-  .then(() => {
-    prepareLighting();
-    ready = true;
-    picker.enable();
-    story.show();
-    capture.disabled = false;
-    resize();
-    sync();
-    requestAnimationFrame(tick);
-  })
-  .catch((e) => {
-    console.error(e);
-    document.body.textContent = "场景资源加载失败，请重新打开页面。";
-  });
+async function loadScene(index: number) {
+  const scene = scenes[index];
+  scene.image.src = scene.src;
+  await scene.image.decode();
+  prepareLighting(index);
+  scene.loaded = true;
+}
+async function start() {
+  // Paint the saved scene first; decode the rest in small batches.
+  try {
+    await loadScene(sceneTarget);
+  } catch (error) {
+    if (!sceneTarget) throw error;
+    sceneWeights[sceneTarget] = 0;
+    sceneTarget = 0;
+    sceneWeights[0] = 1;
+    await loadScene(0);
+    picker.restore(0);
+  }
+  ready = true;
+  capture.disabled = false;
+  document.querySelector<HTMLButtonElement>("#modeButton")!.disabled = false;
+  resize();
+  sync();
+  story.show();
+  requestAnimationFrame(tick);
+  const rest = scenes.map((_, i) => i).filter((i) => i !== sceneTarget);
+  for (let i = 0; i < rest.length; i += 3) {
+    await Promise.allSettled(rest.slice(i, i + 3).map(loadScene));
+  }
+  picker.enable();
+}
+start().catch((e) => {
+  console.error(e);
+  if (!ready) document.body.textContent = "场景资源加载失败，请重新打开页面。";
+  else
+    document.getElementById("sceneSwitch")!.title =
+      "部分场景加载失败，请联网刷新";
+});

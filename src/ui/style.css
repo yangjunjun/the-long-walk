@@ -474,7 +474,7 @@ input:focus-visible {
     margin: 0;
   }
 }
-#mixer {
+:is(#mixer, #modes) {
   position: fixed;
   inset: auto max(14px, 2.5vw)
     calc(max(16px, env(safe-area-inset-bottom)) + 57px) auto;
@@ -489,14 +489,15 @@ input:focus-visible {
   box-shadow: 0 10px 42px #0006;
   font-size: 13px;
 }
-#mixer header {
+:is(#mixer, #modes) header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   letter-spacing: 0.1em;
   margin-bottom: 4px;
 }
-#mixer button {
+#mixer button,
+#modes header button {
   font-size: 21px;
   color: #c3b49c;
   width: 34px;
@@ -522,15 +523,15 @@ input:focus-visible {
   font-variant-numeric: tabular-nums;
   color: #d4c7b5;
 }
-body:has(#mixer:popover-open) .bottom-content {
+body:has(:is(#mixer, #modes):popover-open) .bottom-content {
   opacity: 1;
   transform: none;
   pointer-events: auto;
 }
-body:has(#mixer:popover-open) #bottomUI::before {
+body:has(:is(#mixer, #modes):popover-open) #bottomUI::before {
   opacity: 1;
 }
-body:has(#mixer:popover-open) #musicHint {
+body:has(:is(#mixer, #modes):popover-open) #musicHint {
   opacity: 0;
 }
 body:has(#mixer:popover-open) #mixButton {
@@ -538,7 +539,7 @@ body:has(#mixer:popover-open) #mixButton {
   background: #e5c49b13;
 }
 @media (max-width: 680px) {
-  #mixer {
+  :is(#mixer, #modes) {
     inset: max(20px, env(safe-area-inset-top)) 0 auto;
     margin-inline: auto;
     max-height: 60dvh;
@@ -546,7 +547,7 @@ body:has(#mixer:popover-open) #mixButton {
   }
 }
 @media (max-height: 300px) {
-  #mixer {
+  :is(#mixer, #modes) {
     max-height: 60dvh;
     overflow: auto;
   }
@@ -602,4 +603,105 @@ body:has(#mixer:popover-open) #mixButton {
 /* Reserve room for four captions, the panel header and playback controls. */
 .scene-card img {
   max-height: max(36px, calc(25dvh - 81px));
+}
+#modes button:not([hidden]) {
+  border-radius: 8px;
+  padding: 8px 11px;
+  color: #efdfc6;
+  background: #f2d0980d;
+  border: 1px solid #edd2ad22;
+}
+#modes button:hover,
+#modes button:focus-visible,
+#modeButton[data-active],
+body:has(#modes:popover-open) #modeButton {
+  color: #f4d9aa;
+  background: #e5c49b22;
+}
+#modes header button:not([hidden]) {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+#wallpaper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-top: 6px;
+}
+#modes small,
+#modes p,
+#modes footer {
+  color: #c4b8a6;
+  font-size: 11px;
+}
+#modes p {
+  margin: 7px 0 14px;
+}
+.durations,
+#timing:not([hidden]),
+#modes footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px;
+}
+.durations button {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+.sectionLabel {
+  margin-bottom: 8px;
+}
+#modes label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  margin: 16px 0;
+}
+#modes label small {
+  margin-left: auto;
+}
+#modes input {
+  accent-color: #c7ab84;
+  margin: 0;
+}
+#modes footer {
+  border-top: 1px solid #ffffff18;
+  padding-top: 12px;
+}
+#remaining {
+  font-variant-numeric: tabular-nums;
+  color: #f4d9aa;
+}
+#modeStatus {
+  position: fixed;
+  top: 12%;
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  pointer-events: none;
+  opacity: 0;
+  text-shadow: 0 1px 6px #000;
+}
+body.wallpaper {
+  cursor: none;
+}
+.wallpaper :is(#story, #bottomUI, #modeStatus) {
+  display: none;
+}
+@media (max-width: 360px) {
+  .controls button:not(.scene-card),
+  .controls #sceneSwitch {
+    width: 27px;
+  }
+  .controls {
+    gap: 0;
+  }
+  .controls input {
+    width: 30px;
+  }
 }

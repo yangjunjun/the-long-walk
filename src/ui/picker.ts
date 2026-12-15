@@ -45,15 +45,19 @@ export function createPicker(
         card.setAttribute("aria-pressed", String(i === sceneTarget)),
       );
   }
-  function changeScene(
-    index = (sceneTarget + 1) % scenes.length,
-    automatic = false,
-  ) {
+  function changeScene(index?: number, automatic = false) {
+    if (index === undefined) {
+      index = sceneTarget;
+      do {
+        index = (index + 1) % scenes.length;
+      } while (index !== sceneTarget && !scenes[index].loaded);
+    }
     if (
       !ready ||
       !Number.isInteger(index) ||
       index < 0 ||
       index >= scenes.length ||
+      !scenes[index].loaded ||
       index === sceneTarget
     )
       return;
@@ -172,7 +176,19 @@ export function createPicker(
   });
   updateSelection();
   return {
+    restore(index: number) {
+      sceneTarget = index;
+      updateSelection();
+    },
     enable() {
+      sceneGrid
+        .querySelectorAll<HTMLButtonElement>(".scene-card")
+        .forEach((card, i) => {
+          if (!scenes[i].loaded) {
+            card.disabled = true;
+            card.title = "场景未加载，请联网刷新";
+          }
+        });
       ready = true;
       sceneSwitch.disabled = false;
     },

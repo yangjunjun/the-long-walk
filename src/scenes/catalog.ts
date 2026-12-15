@@ -18,11 +18,13 @@ const landscapes = [
 ];
 export const scenes = landscapes.map(([name, file, line], i) => {
   const image = new Image();
-  image.src = "./scenes/" + file;
+  const src = "./scenes/" + file;
   return {
     name,
     image,
+    src,
     line,
+    loaded: false,
     thumb: "./scenes/thumb-" + String(i + 1).padStart(2, "0") + ".webp",
   };
 });

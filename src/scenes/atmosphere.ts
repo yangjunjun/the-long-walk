@@ -4,41 +4,39 @@ import { scenes } from "./catalog";
 // Sample the strip behind the walker once. Interpolate in mirrored world
 // coordinates so that brightness follows real openings in the architecture.
 const strips: Float32Array[] = [];
-export function prepareLighting() {
+export function prepareLighting(index: number) {
   const strip = document.createElement("canvas");
   strip.width = 96;
   strip.height = 1;
   const sample = strip.getContext("2d", { willReadFrequently: true })!;
-  for (const { image } of scenes) {
-    sample.drawImage(
-      image,
-      0,
-      ((FLOOR - 80) * image.height) / BH,
-      image.width,
-      (80 * image.height) / BH,
-      0,
-      0,
-      96,
-      1,
-    );
-    const pixels = sample.getImageData(0, 0, 96, 1).data;
-    strips.push(
-      Float32Array.from(
-        { length: 96 },
-        (_, i) =>
-          (pixels[i * 4] * 0.2126 +
-            pixels[i * 4 + 1] * 0.7152 +
-            pixels[i * 4 + 2] * 0.0722) /
-          255,
-      ),
-    );
-  }
+  const { image } = scenes[index];
+  sample.drawImage(
+    image,
+    0,
+    ((FLOOR - 80) * image.height) / BH,
+    image.width,
+    (80 * image.height) / BH,
+    0,
+    0,
+    96,
+    1,
+  );
+  const pixels = sample.getImageData(0, 0, 96, 1).data;
+  strips[index] = Float32Array.from(
+    { length: 96 },
+    (_, i) =>
+      (pixels[i * 4] * 0.2126 +
+        pixels[i * 4 + 1] * 0.7152 +
+        pixels[i * 4 + 2] * 0.0722) /
+      255,
+  );
 }
 export function lightWalker(weights: number[], world: number) {
   const x = clamp((1 - Math.abs(((world / BW) % 2) - 1)) * 96 - 0.5, 0, 95);
   const i = Math.floor(x);
   let light = 0;
   weights.forEach((weight, k) => {
+    if (!weight) return;
     const row = strips[k];
     light += weight * (row[i] + (row[Math.min(95, i + 1)] - row[i]) * (x - i));
   });

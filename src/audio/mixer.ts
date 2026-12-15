@@ -47,6 +47,8 @@ export function initMusic(weights: () => number[]) {
         .then(connect)
         .catch(() => {});
   }
+  let fade = 1,
+    ended = false;
   function mix() {
     const w = weights();
     const gains = [
@@ -70,7 +72,7 @@ export function initMusic(weights: () => number[]) {
           layer.bus.context.currentTime,
           0.035,
         );
-      else audio.volume = Number(ambient.value) * value;
+      else audio.volume = fade * Number(ambient.value) * value;
       if (score.paused || value < 0.0005) {
         if (!audio.paused) audio.pause();
       } else if (audio.paused && !layer.pending && !layer.blocked) {
@@ -88,8 +90,13 @@ export function initMusic(weights: () => number[]) {
   }
   function sync() {
     const playing = !score.paused;
-    graph?.volumes(playing, +music.value, +ambient.value, +feet.value);
-    if (!graph) score.volume = +music.value;
+    graph?.volumes(
+      playing,
+      fade * +music.value,
+      fade * +ambient.value,
+      fade * +feet.value,
+    );
+    if (!graph) score.volume = fade * +music.value;
     mix();
     button.dataset.playing = String(playing);
     button.setAttribute("aria-pressed", String(playing));
@@ -116,6 +123,10 @@ export function initMusic(weights: () => number[]) {
     sync();
   }
   function toggle() {
+    if (ended) {
+      ended = false;
+      fade = 1;
+    }
     enabled = score.paused;
     save("music", enabled);
     if (enabled) {
@@ -129,7 +140,7 @@ export function initMusic(weights: () => number[]) {
     }
   }
   function activate(e: MouseEvent | KeyboardEvent) {
-    if (!enabled || button.contains(e.target as Node)) return;
+    if (ended || !enabled || button.contains(e.target as Node)) return;
     if (
       e instanceof KeyboardEvent &&
       (e.key.toLowerCase() === "m" ||
@@ -178,17 +189,37 @@ export function initMusic(weights: () => number[]) {
   sync();
   if (enabled) void start();
   let previous = weights();
-  return (time: number) => {
-    const current = weights();
-    if (previous !== current) {
-      mix();
-      previous = current;
-    }
-    graph?.tick(
-      current,
-      time,
-      score.currentTime,
-      !score.paused && !document.hidden,
-    );
+  return {
+    fade(value: number) {
+      if (fade !== value) {
+        fade = value;
+        sync();
+      }
+    },
+    finish() {
+      ended = true;
+      blocked = false;
+      score.pause();
+      sync();
+    },
+    resume() {
+      if (!ended) return;
+      ended = false;
+      fade = 1;
+      if (enabled) void start();
+    },
+    tick(time: number) {
+      const current = weights();
+      if (previous !== current) {
+        mix();
+        previous = current;
+      }
+      graph?.tick(
+        current,
+        time,
+        score.currentTime,
+        !score.paused && !document.hidden,
+      );
+    },
   };
 }

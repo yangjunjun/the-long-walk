@@ -6,6 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <meta name="theme-color" content="#100f0e" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
     <title>孤行 · The Long Walk</title>
   </head>
   <body>
@@ -117,7 +121,19 @@
               <path d="M3 7h4l2-3h6l2 3h4v13H3Z" />
               <circle cx="12" cy="13" r="4" />
             </svg></button
-          ><button id="full" title="全屏 (F)" aria-label="切换全屏">
+          ><button
+            id="modeButton"
+            disabled
+            title="观看模式"
+            aria-label="观看模式"
+            popovertarget="modes"
+          >
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 6v6l4 2" />
+            </svg>
+          </button>
+          <button id="full" title="全屏 (F)" aria-label="切换全屏">
             <svg viewBox="0 0 24 24">
               <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
             </svg>
@@ -126,6 +142,39 @@
       </div>
       <div id="musicHint" role="status" class="hidden">点击画面开启声音</div>
     </div>
+    <div id="modeStatus" role="status"></div>
+    <section id="modes" popover aria-label="观看模式">
+      <header>
+        观看模式<button
+          popovertarget="modes"
+          popovertargetaction="hide"
+          aria-label="关闭观看模式"
+        >
+          ×
+        </button>
+      </header>
+      <button id="wallpaper">进入壁纸模式 <small>W</small></button>
+      <p>轻点画面或按 Esc 退出</p>
+      <div id="presets">
+        <div class="sectionLabel">专注计时 · 分钟</div>
+        <div class="durations">
+          <button data-minutes="25">25</button
+          ><button data-minutes="45">45</button
+          ><button data-minutes="60">60</button>
+        </div>
+      </div>
+      <div id="timing" hidden>
+        <span id="remaining"></span><button id="cancelFocus">取消计时</button>
+      </div>
+      <label
+        ><input type="checkbox" id="efficient" />节能播放
+        <small>30 帧 / 秒</small></label
+      >
+      <footer>
+        <span id="offlineState" role="status">正在准备离线内容</span
+        ><button hidden id="install">安装应用</button>
+      </footer>
+    </section>
     <section id="mixer" popover aria-label="声音设置">
       <header>
         声音设置<button

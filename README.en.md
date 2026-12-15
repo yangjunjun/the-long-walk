@@ -22,6 +22,14 @@ Open the mixer beside the music note to adjust music, ambience and footsteps ind
 
 The sixteen scenes share the original score with different instrumental colors and rhythms. Footfalls follow the walker's gait across eight surfaces, with shorter reflections outdoors. Pausing movement leaves music and ambience playing. Web Audio synthesizes these layers and occasional distant sounds locally. The original tracks remain available without Web Audio.
 
+## Viewing modes
+
+Open the clock menu for wallpaper mode, focus sessions, power saving and offline status. **W** hides controls, captions and the pointer within this page. Tap the scene or press **Esc** to exit. Wallpaper mode caps rendering at 30 fps.
+
+Choose 25, 45 or 60 minutes. The focus timer keeps counting in the background and pauses with the walker. Sound and movement taper off in the last five seconds. Press Space to continue after completion. Reloading ends the session.
+
+Wait for “已可离线使用” before disconnecting. Install from the app button when available or the browser menu. Close all app windows to activate a pending update. The production build generates a versioned service worker for HTTPS or localhost.
+
 ## Development
 
 Use Node.js 24 and pnpm 12.4.2. Run `pnpm install --frozen-lockfile`, then `pnpm run dev`. Run `pnpm run build` to type-check and build, then `pnpm run preview` to view the result.
