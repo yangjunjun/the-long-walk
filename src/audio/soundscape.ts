@@ -91,6 +91,48 @@ const places: Place[] = [
     voice: [24, 0.025, 3.2, 0.085, 0.03],
     pattern: [0, -1, -1, 1],
   },
+  {
+    ground: "water",
+    room: 0.75,
+    event: "whale",
+    voice: [-12, 0.95, 5, 0.16, 0.1],
+    pattern: [0, -1, 2, -1],
+  },
+  {
+    ground: "water",
+    room: 0.17,
+    event: "drop",
+    voice: [12, 0.53, 4, 0.12, 0.03],
+    pattern: [2, -1, 0, -1],
+  },
+  {
+    ground: "wood",
+    room: 0.93,
+    event: "bell",
+    voice: [0, 0.025, 3, 0.49, 0.21],
+    pattern: [0, 1, 0, 2],
+  },
+  {
+    ground: "rubble",
+    room: 0.24,
+    event: "rumble",
+    voice: [-12, 0.78, 5, 0.51, 0.23],
+    pattern: [0, -1, -1, 1],
+  },
+  {
+    ground: "stone",
+    room: 0.81,
+    event: "gust",
+    voice: [0, 0.86, 4.8, 0.36, 0.14],
+    pattern: [2, -1, 1, 0],
+  },
+  {
+    ground: "soil",
+    room: 0.09,
+    event: "gust",
+    voice: [12, 0.07, 2.9, 0.2, 0.05],
+    pattern: [0, 1, 2, -1],
+  },
 ];
 // Strong tones in each eight-second phrase of score.mp3 (MIDI note numbers).
 const harmony = [

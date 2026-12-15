@@ -1,4 +1,4 @@
-import { scenes, sceneThumbs } from "../scenes/catalog";
+import { scenes } from "../scenes/catalog";
 export function createPicker(
   sceneTarget: number,
   select: (i: number, automatic: boolean) => void,
@@ -71,7 +71,7 @@ export function createPicker(
     );
     card.setAttribute("aria-pressed", String(i === sceneTarget));
     const image = document.createElement("img");
-    image.src = sceneThumbs[i];
+    image.src = scene.thumb;
     image.alt = "";
     image.draggable = false;
     const caption = document.createElement("span");
@@ -125,7 +125,7 @@ export function createPicker(
       i = cards.indexOf(document.activeElement as HTMLButtonElement);
     if (i < 0) return;
     const delta = (
-      { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 5, ArrowUp: -5 } as Record<
+      { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 4, ArrowUp: -4 } as Record<
         string,
         number
       >

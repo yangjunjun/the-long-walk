@@ -251,7 +251,7 @@ input:focus-visible {
 }
 .scene-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 9px;
 }
 .scene-card {
@@ -550,4 +550,56 @@ body:has(#mixer:popover-open) #mixButton {
     max-height: 60dvh;
     overflow: auto;
   }
+}
+#story {
+  position: fixed;
+  inset: 21% 5% auto;
+  pointer-events: none;
+  opacity: 0;
+  color: #fff6e5;
+  font:
+    400 clamp(14px, 1.45vw, 23px)/1.9 "Songti SC",
+    "Noto Serif SC",
+    SimSun,
+    serif;
+  text-shadow:
+    0 1px 4px #000,
+    0 0 15px #0009;
+  text-align: center;
+  text-wrap: balance;
+  letter-spacing: 0.16em;
+}
+.story-setting {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+.story-setting input {
+  accent-color: #c7ab84;
+  width: 15px;
+  margin: 0;
+}
+.story-setting small {
+  border: 1px solid #ffffff30;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+@media (max-width: 520px) {
+  .card-caption {
+    min-height: 32px;
+  }
+  .card-index {
+    display: none;
+  }
+  .card-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+/* Reserve room for four captions, the panel header and playback controls. */
+.scene-card img {
+  max-height: max(36px, calc(25dvh - 81px));
 }

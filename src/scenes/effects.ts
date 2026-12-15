@@ -875,3 +875,85 @@ export function renderIce(t: number, tileId: number) {
     }
   ctx.restore();
 }
+
+// Small world-space details keep the foreground clear for the walker.
+export function renderFinale(kind: number, t: number, tile: number) {
+  const alpha = ctx.globalAlpha;
+  const seed = (n: number) =>
+    (((Math.sin(n * 19.83 + tile * 4.17) * 43117.1) % 1) + 1) % 1;
+  ctx.save();
+  if (kind === 10) {
+    // Trails of rising air between the whale's ribs.
+    ctx.strokeStyle = "#afe5e8";
+    for (let i = 0; i < 47; i++) {
+      const u = (seed(i) + t * (0.019 + 0.012 * seed(i + 4))) % 1;
+      const x =
+        90 + Math.floor(seed(i + 8) * 7) * 259 + Math.sin(u * 14 + i) * 13;
+      ctx.globalAlpha = alpha * 0.31 * Math.sin(Math.PI * u);
+      ctx.beginPath();
+      ctx.arc(x, FLOOR - 600 * u, 0.7 + seed(i + 3) * 2, 0, TAU);
+      ctx.stroke();
+    }
+  } else if (kind === 11) {
+    ctx.strokeStyle = "#e4edf9";
+    for (let i = 0; i < 23; i++) {
+      const u = (t * 0.14 + seed(i)) % 1;
+      ctx.globalAlpha = alpha * 0.18 * Math.sin(Math.PI * u);
+      ctx.beginPath();
+      ctx.ellipse(
+        seed(i + 2) * BW,
+        496 + seed(i + 3) * 198,
+        3 + u * 50,
+        1 + u * 3,
+        0,
+        0,
+        TAU,
+      );
+      ctx.stroke();
+    }
+  } else if (kind === 12) {
+    // A moving band of warm light through the high clock face.
+    ctx.globalCompositeOperation = "screen";
+    ctx.translate(1250 + Math.sin(t * 0.12) * 48, 0);
+    ctx.transform(1, 0, -0.7, 1, 0, 0);
+    const beam = ctx.createLinearGradient(-185, 0, 185, 0);
+    beam.addColorStop(0, "#ffdc9100");
+    beam.addColorStop(0.48, "#ffdc911a");
+    beam.addColorStop(1, "#ffdc9100");
+    ctx.fillStyle = beam;
+    ctx.fillRect(-185, 0, 370, FLOOR);
+  } else if (kind === 14) {
+    for (let i = 0; i < 8; i++) {
+      const x = seed(i) * BW + Math.sin(0.05 * t + i) * 92;
+      ctx.save();
+      ctx.translate(x, 485 + seed(i + 6) * 154);
+      ctx.scale(1, 0.19);
+      const haze = ctx.createRadialGradient(0, 0, 0, 0, 0, 340);
+      haze.addColorStop(0, "#e6daf51f");
+      haze.addColorStop(1, "#e6daf500");
+      ctx.fillStyle = haze;
+      ctx.fillRect(-340, -340, 680, 680);
+      ctx.restore();
+    }
+  } else {
+    const ash = kind === 13;
+    ctx.fillStyle = ash ? "#ff8434" : "#ffe5a1";
+    for (let i = 0; i < 86; i++) {
+      const u = (seed(i) + t * (ash ? 0.05 : 0.023)) % 1;
+      const x = seed(i + 2) * BW + Math.sin(t * 0.8 + i) * 12 - u * 75;
+      ctx.globalAlpha = alpha * (ash ? 0.65 : 0.48) * Math.sin(u * Math.PI);
+      ctx.beginPath();
+      ctx.ellipse(
+        x,
+        FLOOR - u * (ash ? 390 : 184),
+        0.7,
+        1.2 + seed(i) * 1.5,
+        Math.sin(t + i),
+        0,
+        TAU,
+      );
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}

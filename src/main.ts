@@ -21,6 +21,7 @@ import { scenes } from "./scenes/catalog";
 import * as fx from "./scenes/effects";
 import { renderWalker } from "./character/walker";
 import { createPicker } from "./ui/picker";
+import { createStory } from "./ui/story";
 import { initMusic } from "./audio/mixer";
 let W = 0,
   H = 0,
@@ -57,7 +58,9 @@ journey.onclick = () => {
   save("journey", roaming);
   syncJourney();
 };
+const story = createStory(() => sceneTarget);
 const picker = createPicker(sceneTarget, (index, automatic) => {
+  story.clear();
   elapsed = 0;
   automaticFade = automatic;
   fadeSeconds = automatic ? 8 : 1.8;
@@ -120,6 +123,7 @@ function drawBackground(image: HTMLImageElement, alpha: number, kind: number) {
     else if (kind === 7) fx.renderForest(waterTime, i);
     else if (kind === 8) fx.renderSpace(waterTime, i);
     else if (kind === 9) fx.renderIce(waterTime, i);
+    else if (kind >= 10) fx.renderFinale(kind, waterTime, i);
     ctx.restore();
   }
   ctx.restore();
@@ -172,6 +176,7 @@ function tick(t: number) {
       1,
       transitionProgress + Math.min(seconds, 0.25) / fadeSeconds,
     );
+    if (transitionProgress === 1) story.show();
     const u = smooth(transitionProgress);
     sceneWeights = sceneFrom.map(
       (w, i) => w * (1 - u) + (i === sceneTarget ? u : 0),
@@ -235,6 +240,7 @@ Promise.all(scenes.map((s) => s.image.decode()))
     prepareLighting();
     ready = true;
     picker.enable();
+    story.show();
     capture.disabled = false;
     resize();
     sync();

@@ -52,7 +52,10 @@ export function lightWalker(weights: number[], world: number) {
 }
 
 // A damped spring delays the train's response to gusts. Advance only in tick.
-const breeze = [0.28, 0.52, 0.34, 0.94, 0.85, 1.26, 0.19, 0.6, 0.06, 0.87];
+const breeze = [
+  0.28, 0.52, 0.34, 0.94, 0.85, 1.26, 0.19, 0.6, 0.06, 0.87, 0.22, 0.53, 0.24,
+  0.76, 1.05, 0.68,
+];
 let velocity = 0;
 export let wind = 0.35;
 export function advanceWind(weights: number[], t: number, dt: number) {
@@ -74,6 +77,12 @@ const tones = [
   "#e0e9ae",
   "#cad7ff",
   "#d6edf6",
+  "#91e4ec",
+  "#eedcd3",
+  "#f4cd87",
+  "#ff7b43",
+  "#d7cced",
+  "#ffe09d",
 ];
 // Camera-relative particles travel at three depths. Larger flakes and leaves
 // pass in front of the camera, while distant motes stay near the horizon.

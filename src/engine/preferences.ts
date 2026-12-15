@@ -1,6 +1,7 @@
 // Private browsing and storage quotas must never prevent playback.
 type Key =
   | "scene"
+  | "story"
   | "journey"
   | "speed"
   | "audioVolume"

@@ -6,7 +6,7 @@
 
 > Keep the world vast, the walker tiny, and the controls unobtrusive.
 
-A solitary walker in white crosses ten landscapes, from a dust-filled temple to the edge of a glacier.
+A solitary walker in white crosses sixteen landscapes, from a dust-filled temple to a wheat field at dawn.
 
 ![Temple](public/scenes/temple.webp)
 
@@ -14,11 +14,13 @@ Move the pointer to the bottom of the screen or tap there to reveal the controls
 
 Endless Journey (**J** or ∞) is on by default. Every four minutes of active viewing, the scene and ambient audio blend into the next landscape over eight seconds. Pausing or hiding the tab stops the timer. Manual changes restart it. **S** saves a clean PNG up to 3840 pixels on its longest side. Scene, speed, volume, music and journey mode are saved locally.
 
+A single line of Chinese prose fades in after each scene change and disappears after about eight seconds. Press **T** or use the checkbox in the scene picker to toggle it. Your preference is saved locally. Captures stay text-free.
+
 ## Sound
 
 Open the mixer beside the music note to adjust music, ambience and footsteps independently. Levels are saved locally. **M** toggles all sound without changing the mix. Set music to zero for ambience and footsteps alone.
 
-The ten scenes share the original score with different instrumental colors and rhythms. Footfalls follow the walker's gait across eight surfaces, with shorter reflections outdoors. Pausing movement leaves music and ambience playing. Web Audio synthesizes these layers and occasional distant sounds locally. The original tracks remain available without Web Audio.
+The sixteen scenes share the original score with different instrumental colors and rhythms. Footfalls follow the walker's gait across eight surfaces, with shorter reflections outdoors. Pausing movement leaves music and ambience playing. Web Audio synthesizes these layers and occasional distant sounds locally. The original tracks remain available without Web Audio.
 
 ## Development
 

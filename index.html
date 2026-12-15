@@ -11,14 +11,15 @@
   <body>
     <canvas
       id="scene"
-      aria-label="白衣少女在古殿、藤蔓石壁、沉默的巨像、时间之海、文明的墓碑、世界的尽头、遗忘的图书馆、万物之初、群星的彼岸与永恒的冰封间缓慢行走"
+      aria-label="白衣少女在古殿、藤蔓石壁、沉默的巨像、时间之海、文明的墓碑、世界的尽头、遗忘的图书馆、万物之初、群星的彼岸、永恒的冰封、沉睡的鲸落、天穹之下、最后的钟楼、太阳的葬礼、诸神的黄昏与归途间缓慢行走"
     ></canvas>
+    <div id="story" aria-hidden="true"></div>
     <div id="bottomUI">
       <div class="bottom-content">
         <div class="scene-info">
           <span class="scene-kicker">THE LONG WALK / 孤行</span>
           <div id="sceneName" class="scene-title" aria-live="polite">
-            <span id="sceneNumber" class="scene-number">01 / 10</span
+            <span id="sceneNumber" class="scene-number">01 / 16</span
             ><span id="sceneTitle" class="scene-name">古殿</span>
           </div>
         </div>
@@ -41,7 +42,11 @@
             <div id="scenePanel" aria-label="场景选择" inert>
               <div class="panel-inner">
                 <div class="panel-header">
-                  <span>选择场景</span><small>10 个场景 · N 切换</small>
+                  <span>选择场景</span
+                  ><label class="story-setting" title="场景短句 (T)"
+                    ><input type="checkbox" id="showStory" checked />场景短句
+                    <small>T</small></label
+                  >
                 </div>
                 <div id="sceneGrid" class="scene-grid"></div>
               </div>

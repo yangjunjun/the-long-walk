@@ -50,9 +50,15 @@ export function initMusic(weights: () => number[]) {
   function mix() {
     const w = weights();
     const gains = [
-      0.27 * w[3],
-      0.32 * w[4] + 0.48 * w[5] + 0.14 * w[6],
-      0.42 * w[7],
+      0.27 * w[3] + 0.13 * w[10] + 0.08 * w[11],
+      0.32 * w[4] +
+        0.48 * w[5] +
+        0.14 * w[6] +
+        0.11 * w[12] +
+        0.28 * w[13] +
+        0.36 * w[14] +
+        0.12 * w[15],
+      0.42 * w[7] + 0.24 * w[15],
       0.55 * w[9],
     ];
     layers.forEach((layer, i) => {
