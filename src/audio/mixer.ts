@@ -111,7 +111,25 @@ export function initMusic(weights: () => number[]) {
       "hidden",
       playing,
     );
-    if (playing) musicHint.classList.add("hidden");
+    if (playing) {
+      activation.abort();
+      musicHint.classList.add("hidden");
+    }
+  }
+  const activation = new AbortController();
+  function resumeOnInteraction(event: MouseEvent | KeyboardEvent) {
+    if (musicButton.contains(event.target as Node)) return;
+    if (
+      event instanceof KeyboardEvent &&
+      (event.key.toLowerCase() === "m" ||
+        event.key === "Escape" ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.repeat)
+    )
+      return;
+    if (score.paused) startMusic();
   }
   async function startMusic() {
     surfBlocked = false;
@@ -122,7 +140,11 @@ export function initMusic(weights: () => number[]) {
       await score.play();
       syncSurf();
     } catch (e) {
-      musicHint.textContent = "点击音符开启配乐";
+      if (!(e instanceof DOMException && e.name === "NotAllowedError")) return;
+      const options = { signal: activation.signal };
+      addEventListener("click", resumeOnInteraction, options);
+      addEventListener("keydown", resumeOnInteraction, options);
+      musicHint.textContent = "点击画面开启配乐";
       musicHint.classList.remove("hidden");
     }
     syncMusic();
@@ -131,6 +153,7 @@ export function initMusic(weights: () => number[]) {
     if (score.paused) {
       startMusic();
     } else {
+      activation.abort();
       score.pause();
       musicHint.classList.add("hidden");
       syncMusic();
@@ -158,7 +181,7 @@ export function initMusic(weights: () => number[]) {
       toggleMusic();
     }
   });
-  // Respect autoplay policies: if blocked, offer a clear explicit playback action.
+  // Try immediately and retry on interaction only if autoplay is blocked.
   syncMusic();
   startMusic();
   return syncSurf;

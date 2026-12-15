@@ -6,7 +6,7 @@ A solitary walker in white crosses ten landscapes, from a dust-filled temple to 
 
 ![Temple](public/scenes/temple.webp)
 
-Move the pointer to the bottom of the screen or tap there to reveal the controls. Hover over the scene button to browse thumbnails. Use **Space** to pause movement, **N** to advance, **M** to toggle sound and **F** for fullscreen. If autoplay is blocked, click the music note.
+Move the pointer to the bottom of the screen or tap there to reveal the controls. Hover over the scene button to browse thumbnails. Use **Space** to pause movement, **N** to advance, **M** to toggle sound and **F** for fullscreen. Music starts automatically when allowed. If autoplay is blocked, click the scene to start playback.
 
 ## Development
 
