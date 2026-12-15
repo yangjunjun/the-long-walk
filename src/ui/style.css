@@ -1,0 +1,462 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #100f0e;
+  color: #e8dccb;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  inset: 0;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #dfbf91;
+  outline-offset: 3px;
+}
+.hidden {
+  display: none !important;
+}
+#bottomUI {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: clamp(80px, 13vh, 112px);
+  z-index: 5;
+  --edge: clamp(14px, 2.5vw, 36px);
+}
+#bottomUI::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    0deg,
+    rgba(6, 8, 9, 0.82),
+    rgba(6, 8, 9, 0.38) 48%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.48s ease;
+}
+.bottom-content {
+  position: absolute;
+  inset: auto var(--edge) max(16px, env(safe-area-inset-bottom)) var(--edge);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  opacity: 0;
+  transform: translateY(7px);
+  transition:
+    opacity 0.48s ease,
+    transform 0.48s ease;
+  pointer-events: none;
+}
+#bottomUI:hover::before,
+#bottomUI:focus-within::before,
+#bottomUI.open::before,
+#bottomUI.touch-visible::before {
+  opacity: 1;
+}
+#bottomUI:hover .bottom-content,
+#bottomUI:focus-within .bottom-content,
+#bottomUI.open .bottom-content,
+#bottomUI.touch-visible .bottom-content {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.scene-info {
+  min-width: 0;
+  padding-bottom: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-shadow: 0 1px 8px #000;
+}
+.scene-kicker {
+  font-size: 9px;
+  letter-spacing: 0.23em;
+  color: #d4c7b58c;
+}
+.scene-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  white-space: nowrap;
+}
+.scene-number {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #c3b49c;
+}
+.scene-name {
+  font-family: Georgia, "Songti SC", SimSun, serif;
+  font-size: clamp(16px, 1.55vw, 23px);
+  font-weight: 400;
+  letter-spacing: 0.13em;
+  color: #eee6d9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  background: rgba(19, 21, 22, 0.78);
+  border: 1px solid #e1d0b91f;
+  border-radius: 14px;
+  backdrop-filter: blur(16px);
+  flex-shrink: 0;
+  box-shadow: 0 5px 22px #0003;
+}
+.controls button:not(.scene-card) {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+.controls button:not(.scene-card):hover,
+.controls button:not(.scene-card):focus-visible {
+  background: #e4d5c019;
+}
+.controls button svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.controls input {
+  width: 64px;
+  accent-color: #c7ab84;
+  cursor: pointer;
+  margin: 0 3px;
+}
+.controls #audioVolume {
+  width: 58px;
+}
+.control-divider {
+  width: 1px;
+  height: 20px;
+  background: #ddd0ba20;
+  margin: 0 3px;
+}
+#music[data-playing="true"] {
+  color: #f4d9aa;
+  background: #e5c49b13;
+}
+#scenePicker {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.controls #sceneSwitch {
+  width: auto;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.controls #sceneSwitch svg {
+  width: 15px;
+  height: 15px;
+}
+.controls #sceneSwitch .chevron {
+  width: 12px;
+  height: 12px;
+  opacity: 0.65;
+  transition: transform 0.22s;
+}
+.controls #sceneSwitch[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+#scenePanel {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  width: min(730px, calc(100vw - 2 * var(--edge)));
+  padding-bottom: 14px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition:
+    opacity 0.22s,
+    transform 0.22s,
+    visibility 0.22s;
+  z-index: 10;
+}
+#scenePicker.open #scenePanel {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.panel-inner {
+  border: 1px solid #dfd4c129;
+  background: rgba(15, 17, 18, 0.96);
+  border-radius: 15px;
+  box-shadow: 0 14px 50px #0009;
+  backdrop-filter: blur(22px);
+  padding: 14px;
+  max-height: calc(100dvh - 94px);
+  overflow: auto;
+}
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  color: #eee4d7;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.panel-header small {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #b5a995;
+}
+.scene-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+.scene-card {
+  min-width: 0;
+  display: block;
+  position: relative;
+  padding: 0;
+  text-align: left;
+  border: 1px solid #ffffff12;
+  background: #ffffff05;
+  border-radius: 8px;
+  overflow: hidden;
+  color: #c2b9ad;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    color 0.18s;
+}
+.scene-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.23;
+  object-fit: cover;
+  filter: brightness(0.76);
+  transition: filter 0.18s;
+}
+.scene-card:hover,
+.scene-card:focus-visible {
+  border-color: #d8c5a582;
+  background: #ffffff0c;
+  color: #fff5e6;
+}
+.scene-card:hover img,
+.scene-card:focus-visible img,
+.scene-card[aria-pressed="true"] img {
+  filter: brightness(1);
+}
+.scene-card[aria-pressed="true"] {
+  border-color: #d2b58b;
+  color: #f7e8d1;
+  background: #c8ab8219;
+}
+.card-caption {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 7px;
+  min-height: 30px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.card-index {
+  font-size: 9px;
+  color: #a99b88;
+  font-variant-numeric: tabular-nums;
+}
+.card-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-check {
+  display: none;
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: #d5bd98;
+  color: #1b1d1e;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  text-align: center;
+  font-size: 11px;
+  line-height: 16px;
+}
+.scene-card[aria-pressed="true"] .card-check {
+  display: block;
+}
+#musicHint {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  right: var(--edge);
+  font-size: 11px;
+  color: #ddd0bb;
+  background: #151719d9;
+  padding: 8px 12px;
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+#bottomUI:hover #musicHint,
+#bottomUI:focus-within #musicHint,
+#bottomUI.touch-visible #musicHint {
+  opacity: 1;
+}
+#bottomUI.open #musicHint {
+  opacity: 0;
+}
+@media (max-width: 760px) {
+  .bottom-content {
+    gap: 8px;
+  }
+  .controls {
+    gap: 2px;
+    padding: 4px;
+  }
+  .controls input {
+    width: 45px;
+  }
+  .controls #audioVolume {
+    width: 38px;
+  }
+  .controls button:not(.scene-card) {
+    width: 30px;
+    height: 30px;
+  }
+  .controls #sceneSwitch {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+  .controls #sceneSwitch span,
+  .controls #sceneSwitch .chevron {
+    display: none;
+  }
+  .control-divider {
+    margin: 0 1px;
+  }
+  .scene-kicker {
+    display: none;
+  }
+  .scene-title {
+    gap: 5px;
+  }
+  .scene-name {
+    font-size: 14px;
+    letter-spacing: 0.04em;
+  }
+  .scene-number {
+    font-size: 10px;
+  }
+  #scenePanel {
+    right: auto;
+    left: 0;
+    max-width: calc(100vw - 2 * var(--edge));
+  }
+  .card-caption {
+    padding: 5px 4px;
+    font-size: 10px;
+    gap: 3px;
+  }
+  .panel-inner {
+    padding: 10px;
+  }
+  .scene-grid {
+    gap: 5px;
+  }
+}
+@media (max-width: 520px) {
+  .bottom-content {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+  .scene-info {
+    padding: 0 3px;
+  }
+  .controls {
+    align-self: flex-end;
+  }
+  .controls #sceneSwitch {
+    width: auto;
+    padding: 0 6px;
+  }
+  .controls #sceneSwitch span {
+    display: inline;
+  }
+  .scene-grid {
+    gap: 5px;
+  }
+  .card-caption {
+    display: block;
+    white-space: normal;
+    min-height: 38px;
+  }
+  .card-index {
+    display: block;
+    font-size: 8px;
+  }
+  .card-name {
+    display: block;
+    line-height: 1.15;
+  }
+  .panel-header {
+    margin-bottom: 8px;
+  }
+  #bottomUI {
+    height: 102px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>孤行 · The Long Walk V24</title>
+  </head>
+  <body>
+    <canvas
+      id="scene"
+      aria-label="白衣少女在古殿、藤蔓石壁、沉默的巨像、时间之海、文明的墓碑、世界的尽头、遗忘的图书馆、万物之初、群星的彼岸与永恒的冰封间缓慢行走"
+    ></canvas>
+    <div id="bottomUI">
+      <div class="bottom-content">
+        <div class="scene-info">
+          <span class="scene-kicker">THE LONG WALK / 孤行</span>
+          <div id="sceneName" class="scene-title" aria-live="polite">
+            <span id="sceneNumber" class="scene-number">01 / 10</span
+            ><span id="sceneTitle" class="scene-name">古殿</span>
+          </div>
+        </div>
+        <div class="controls" aria-label="播放控制">
+          <div id="scenePicker">
+            <button
+              id="sceneSwitch"
+              title="选择场景 (N 切换下一个)"
+              aria-label="选择场景"
+              aria-expanded="false"
+              aria-controls="scenePanel"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M4 6h16v12H4zM8 14l3-3 3 3 2-2 3 4M16 9h.01" /></svg
+              ><span>选择场景</span
+              ><svg class="chevron" viewBox="0 0 24 24">
+                <path d="m6 14 6-6 6 6" />
+              </svg>
+            </button>
+            <div id="scenePanel" aria-label="场景选择" inert>
+              <div class="panel-inner">
+                <div class="panel-header">
+                  <span>选择场景</span><small>10 个场景 · N 切换</small>
+                </div>
+                <div id="sceneGrid" class="scene-grid"></div>
+              </div>
+            </div>
+          </div>
+          <span class="control-divider" aria-hidden="true"></span
+          ><button id="play" title="暂停 / 播放 (空格)" aria-label="暂停">
+            <svg viewBox="0 0 24 24" id="pauseIcon">
+              <path d="M9 5v14M15 5v14" /></svg
+            ><svg class="hidden" id="playIcon" viewBox="0 0 24 24">
+              <path d="m8 5 12 7-12 7z" />
+            </svg></button
+          ><input
+            id="speed"
+            type="range"
+            min="0.25"
+            max="1.75"
+            step="0.05"
+            value="1.35"
+            aria-label="行走速度"
+            title="行走速度"
+          /><span class="control-divider" aria-hidden="true"></span
+          ><button
+            id="music"
+            title="开启配乐 (M)"
+            aria-label="开启配乐"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M9 18V5l11-2v13M9 18c0 1.4-1.6 2.5-3.5 2.5S2 19.4 2 18s1.6-2.5 3.5-2.5S9 16.6 9 18Zm11-2c0 1.4-1.6 2.5-3.5 2.5S13 17.4 13 16s1.6-2.5 3.5-2.5S20 14.6 20 16Z"
+              />
+              <path id="musicSlash" d="M3 3l18 18" />
+            </svg></button
+          ><input
+            id="audioVolume"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.45"
+            aria-label="音乐音量"
+            title="音乐音量"
+          /><span class="control-divider" aria-hidden="true"></span
+          ><button id="full" title="全屏 (F)" aria-label="切换全屏">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="musicHint" role="status" class="hidden">点击音符开启配乐</div>
+    </div>
+    <audio id="score" loop preload="auto" src="./audio/score.mp3"></audio
+    ><audio id="surf" loop preload="auto" src="./audio/surf.ogg"></audio
+    ><audio id="wind" loop preload="auto" src="./audio/wind.ogg"></audio>
+    <audio
+      id="forestAudio"
+      loop
+      preload="auto"
+      src="./audio/forest.ogg"
+    ></audio>
+    <audio id="iceAudio" loop preload="auto" src="./audio/ice.ogg"></audio>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
